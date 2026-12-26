@@ -301,7 +301,7 @@ Placeholders set on blocked requests: `{http.vars.crowdsec.module}`,
 ## Test server
 
 ```sh
-cd examples/captcha && docker compose up --build
+cd examples/captcha && docker compose up --build --pull always
 ```
 
 Every private address gets a captcha decision: http://localhost:9080 serves

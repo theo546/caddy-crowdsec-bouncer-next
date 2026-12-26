@@ -1,14 +1,14 @@
 # Local test server: CrowdSec puts a captcha decision on every private
 # address, so that a browser on this host must pass a challenge.
 #
-#	docker compose up --build
+#	docker compose up --build --pull always
 #
 # then open http://localhost:9080 for Anubis, and http://127.0.0.1:9081 for
 # Cap: these exact addresses, which REDIRECT_DOMAINS and the Caddyfile name.
 
 services:
   crowdsec:
-    image: crowdsecurity/crowdsec:v1.8.3-slim
+    image: crowdsecurity/crowdsec:slim
     environment:
       BOUNCER_KEY_caddy: local-test-key
       DISABLE_ONLINE_API: "true"
@@ -25,7 +25,7 @@ services:
         exec /docker_start.sh
 
   anubis:
-    image: ghcr.io/techarohq/anubis:v1.29.1
+    image: ghcr.io/techarohq/anubis:latest
     environment:
       TARGET: " "
       POLICY_FNAME: /policy.yaml
@@ -37,12 +37,12 @@ services:
 
   # Cap stores its keys and challenges in Valkey
   valkey:
-    image: valkey/valkey:9.2.2-alpine
+    image: valkey/valkey:alpine
     volumes:
       - valkey:/data
 
   cap:
-    image: tiago2/cap:4.1.5
+    image: tiago2/cap:latest
     environment:
       ADMIN_KEY: &admin-key local-test-admin-key-0123456789abcdef
       VALKEY_URL: redis://valkey:6379
@@ -53,7 +53,7 @@ services:
 
   # creates the Cap site key used by Caddy, root writing to the volume
   cap-init:
-    image: tiago2/cap:4.1.5
+    image: tiago2/cap:latest
     user: root
     entrypoint: [bun, /cap-init.js]
     environment:
@@ -65,7 +65,10 @@ services:
       - cap
 
   caddy:
-    build: ../..
+    build:
+      context: ../..
+      # `--pull` leaves out the images of the Dockerfile
+      pull: true
     ports:
       - 127.0.0.1:9080:9080
       - 127.0.0.1:9081:9081
