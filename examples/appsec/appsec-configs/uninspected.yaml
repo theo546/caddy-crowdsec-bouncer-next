@@ -1,0 +1,4 @@
+# loads the rule, next to the configuration of the hub
+name: custom/uninspected
+inband_rules:
+  - custom/uninspected

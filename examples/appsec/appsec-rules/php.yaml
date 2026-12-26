@@ -1,0 +1,9 @@
+name: custom/php
+description: Blocks the names PHP changes, which hide a value from the rules on one argument
+seclang_rules:
+  # for PHP, "q%00" is q, "a.b", "a b" and "a[b" are a_b, "a[b]c" and "a[ b]"
+  # are a[b]
+  - SecRule ARGS_GET_NAMES "@rx \x00|\A[^\[]*[ .]|\[[^\]]*\z|\][^\[]|\[[\t-\r ]" "id:9900101,phase:2,deny"
+  # but for JSON, whose names AppSec writes itself with dots
+  - SecRule REQBODY_PROCESSOR "!@streq JSON" "id:9900102,phase:2,deny,chain"
+  - SecRule ARGS_POST_NAMES "@rx \x00|\A[^\[]*[ .]|\[[^\]]*\z|\][^\[]|\[[\t-\r ]"

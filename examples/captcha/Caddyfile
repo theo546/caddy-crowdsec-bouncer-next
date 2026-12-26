@@ -1,0 +1,40 @@
+{
+	crowdsec {
+		api_url http://crowdsec:8080
+		api_key local-test-key
+		ticker_interval 5s
+		captcha anubis {
+			endpoint http://anubis:8923
+		}
+	}
+}
+
+:9080 {
+	crowdsec
+	handle /.within.website/* {
+		reverse_proxy anubis:8923 {
+			header_up X-Real-IP {client_ip}
+		}
+	}
+	respond "Anubis passed, welcome {client_ip}!"
+}
+
+# the widget and Caddy reach Cap through /cap, which the captcha lets
+# through; this site's captcha replaces the global one
+:9081 {
+	crowdsec {
+		captcha cap {
+			site_key {file./keys/site_key}
+			secret_key {file./keys/secret_key}
+			endpoint http://127.0.0.1:9081/cap
+		}
+	}
+	# only what the widget and Caddy call: the administration of Cap must not be
+	# reachable from the site
+	handle_path /cap/* {
+		@other not path_regexp ^/[^/]+/(challenge|redeem|siteverify)$
+		respond @other 404
+		reverse_proxy cap:3000
+	}
+	respond "Cap passed, welcome {client_ip}!"
+}

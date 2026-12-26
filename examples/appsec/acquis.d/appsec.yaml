@@ -1,0 +1,13 @@
+source: appsec
+listen_addr: 127.0.0.1:7422
+# in this order, the last one setting the default remediation
+appsec_configs:
+  - custom/uninspected
+  - crowdsecurity/appsec-default
+# without it, only the beginning of a body taking more than a second to come
+# is inspected
+body_read_timeout: 0s
+# one by default, which a single request can hold up
+routines: 4
+labels:
+  type: appsec

@@ -1,0 +1,81 @@
+# Local test server: CrowdSec puts a captcha decision on every private
+# address, so that a browser on this host must pass a challenge.
+#
+#	docker compose up --build
+#
+# then open http://localhost:9080 for Anubis, and http://127.0.0.1:9081 for
+# Cap: these exact addresses, which REDIRECT_DOMAINS and the Caddyfile name.
+
+services:
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.3-slim
+    environment:
+      BOUNCER_KEY_caddy: local-test-key
+      DISABLE_ONLINE_API: "true"
+      CROWDSEC_BYPASS_DB_VOLUME_CHECK: "true"
+    # adds the decisions once the Local API is up, then starts CrowdSec
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        (until cscli lapi status >/dev/null 2>&1; do sleep 1; done
+        for range in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 127.0.0.0/8; do
+          cscli decisions add --range $$range --type captcha --duration 168h
+        done) &
+        exec /docker_start.sh
+
+  anubis:
+    image: ghcr.io/techarohq/anubis:v1.29.1
+    environment:
+      TARGET: " "
+      POLICY_FNAME: /policy.yaml
+      # after a challenge, redirects only to the protected site, whose port
+      # Anubis compares too
+      REDIRECT_DOMAINS: localhost:9080
+    volumes:
+      - ./policy.yaml:/policy.yaml:ro
+
+  # Cap stores its keys and challenges in Valkey
+  valkey:
+    image: valkey/valkey:9.2.2-alpine
+    volumes:
+      - valkey:/data
+
+  cap:
+    image: tiago2/cap:4.1.5
+    environment:
+      ADMIN_KEY: &admin-key local-test-admin-key-0123456789abcdef
+      VALKEY_URL: redis://valkey:6379
+      # a test server has nothing to report
+      CAP_UPDATE_CHECK: "false"
+    depends_on:
+      - valkey
+
+  # creates the Cap site key used by Caddy, root writing to the volume
+  cap-init:
+    image: tiago2/cap:4.1.5
+    user: root
+    entrypoint: [bun, /cap-init.js]
+    environment:
+      ADMIN_KEY: *admin-key
+    volumes:
+      - ./cap-init.js:/cap-init.js:ro
+      - keys:/keys
+    depends_on:
+      - cap
+
+  caddy:
+    build: ../..
+    ports:
+      - 127.0.0.1:9080:9080
+      - 127.0.0.1:9081:9081
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - keys:/keys:ro
+    depends_on:
+      cap-init:
+        condition: service_completed_successfully
+
+volumes:
+  keys:
+  valkey:

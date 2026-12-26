@@ -1,0 +1,8 @@
+# only the sources of the module go to the build
+*
+!*.go
+!go.mod
+!go.sum
+!assets
+!cmd
+!layer4

@@ -1,0 +1,53 @@
+version: "2"
+
+linters:
+  # the standard set, errcheck, govet, ineffassign, staticcheck and unused,
+  # plus the linters finding bugs or dead code, without the style ones
+  default: standard
+  enable:
+    - bodyclose
+    - canonicalheader
+    - dupl
+    - errchkjson
+    - errorlint
+    - gocritic
+    - godot
+    - gosec
+    - intrange
+    - misspell
+    - prealloc
+    - recvcheck
+    - revive
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - wastedassign
+  settings:
+    staticcheck:
+      # all the checks, the style ones included
+      checks: [all]
+    gosec:
+      excludes:
+        # the narrowing conversions are bounded by construction: Unix seconds
+        # until 2106, prefix lengths, name ids and IPv4 addresses
+        - G115
+        # the captcha page embeds markup built from escaped values
+        - G203
+        # the files read and the Local API reached are those of the config
+        - G304
+        - G704
+        # the cookie is Secure over TLS only, so that plain HTTP sites work
+        - G124
+  exclusions:
+    rules:
+      # the backoff jitter needs no unpredictable numbers
+      - path: source\.go
+        linters: [gosec]
+        text: G404
+      # tests generate their inputs with math/rand
+      - path: _test\.go
+        linters: [gosec]
+
+formatters:
+  enable:
+    - gofumpt

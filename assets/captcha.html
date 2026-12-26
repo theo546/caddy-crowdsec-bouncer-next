@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Verification required</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:Canvas;color:CanvasText}
+main{max-width:28rem;padding:2rem;text-align:center}
+h1{font-size:1.5rem;margin:0 0 .5rem}
+p{opacity:.8}
+form{display:grid;justify-items:center;gap:1rem;margin-top:1.5rem}
+button{font:inherit;padding:.5rem 1.5rem;border-radius:.375rem;border:1px solid;background:none;color:inherit;cursor:pointer}
+</style>
+<script>function solved(){document.getElementById("captcha").submit()}</script>
+{{.Script}}
+</head>
+<body>
+<main>
+<h1>Verification required</h1>
+<p>Please confirm you are human to continue.</p>
+<form id="captcha" method="post">
+{{.Widget}}
+<noscript><p>JavaScript is required to continue.</p></noscript>
+</form>
+</main>
+</body>
+</html>

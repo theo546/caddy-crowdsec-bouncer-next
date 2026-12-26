@@ -1,0 +1,17 @@
+# challenges every request with a memory-hard proof of work, about 2^10
+# Argon2id hashes using 19 MiB each, a few seconds on a desktop computer, and
+# checks that the client loads the CSS of the page, as browsers do
+bots:
+  - name: everyone
+    path_regex: .*
+    action: CHALLENGE
+    challenge:
+      algorithm: argon2id
+      difficulty: 10
+      extensions:
+        - css-load
+
+# subrequest authentication needs denials to have an error status
+status_codes:
+  CHALLENGE: 200
+  DENY: 403

@@ -1,0 +1,7 @@
+name: custom/uninspected
+description: Blocks the requests AppSec can't inspect entirely
+seclang_rules:
+  - SecArgumentsLimit 1000  # raise it if your site posts more values at once
+  - SecRequestBodyJsonDepthLimit 64
+  - SecRule ARGUMENTS_LIMIT_REACHED "@eq 1" "id:9900001,phase:2,deny"
+  - SecRule REQBODY_ERROR "@eq 1" "id:9900002,phase:2,deny"
